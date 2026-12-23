@@ -1,6 +1,7 @@
 .pg { max-width: 860px; margin: 24px auto; padding: 0 12px; }
 .pg-head { display: flex; align-items: center; gap: 12px; }
 .pg-head h2 { margin: 0 auto 0 0; }
+@media (max-width: 520px) { .pg-head { flex-wrap: wrap; } .pg-head h2 { flex-basis: 100%; } }
 .pg-hint { color: #666; font-size: 14px; }
 .pg-error { color: crimson; }
 

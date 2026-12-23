@@ -45,6 +45,8 @@
 .tt-actions .tt-delete { margin-right: auto; color: crimson; }
 
 @media (max-width: 520px) {
+  .tt-head { flex-wrap: wrap; }
+  .tt-head h2 { flex-basis: 100%; }
   .tt-grid { grid-template-columns: 20px repeat(7, minmax(0, 1fr)); }
   .tt-block { padding: 2px; font-size: 10px; }
   .tt-block span { display: none; }

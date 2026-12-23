@@ -69,6 +69,7 @@ function ProgramList({ items, judged }) {
         <h2>비교과 프로그램</h2>
         <a href="/planner">AI 플래너</a>
         <a href="/timetable">내 시간표</a>
+        <a href="/score">내 점수</a>
         <a href="/login">내 정보</a>
       </header>
       <p className="pg-hint">전체 {items.length}건 · 시연용 가상 데이터예요.</p>

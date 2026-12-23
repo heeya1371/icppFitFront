@@ -1,0 +1,17 @@
+.sc-progress { padding: 18px; border: 1px solid #ddd; border-radius: 10px; }
+.sc-progress p { margin: 10px 0 0; }
+.sc-progress .sc-main { display: flex; align-items: baseline; gap: 6px; margin: 0 0 12px; }
+.sc-main b { font-size: 28px; }
+.sc-main span { margin-left: auto; font-size: 20px; font-weight: 600; }
+.sc-bar { position: relative; height: 16px; border-radius: 999px; background: #eee; overflow: hidden; }
+.sc-bar div { position: absolute; inset: 0 auto 0 0; transition: width .3s; }
+.sc-done { background: #c62917; }
+.sc-planned { background: #f0b3aa; }
+.sc-legend { display: flex; gap: 16px; margin: 10px 0 0; padding: 0; list-style: none; color: #555; font-size: 14px; }
+.sc-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; }
+.sc-list { margin: 0; padding: 0; list-style: none; }
+.sc-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 0; border-top: 1px solid #eee; }
+.sc-list a { flex: 1 1 200px; overflow-wrap: anywhere; }
+.sc-list button { padding: 7px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333; cursor: pointer; }
+.sc-list .sc-primary { border-color: #c62917; background: #c62917; color: #fff; }
+.sc-list button:disabled { opacity: .5; cursor: default; }

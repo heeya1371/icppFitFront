@@ -29,9 +29,9 @@ export default function LoginPage() {
     setSubmitting(true); setError('')
     try {
       await login({ loginId, password })
-      // 프로그램이나 플래너에서 왔으면 돌려보낸다. 다른 주소로는 보내지 않는다.
+      // 로그인이 필요한 화면에서 왔으면 돌려보낸다. 다른 주소로는 보내지 않는다.
       const next = new URLSearchParams(window.location.search).get('next')
-      if (/^\/(planner|programs(\/\d+)?)$/.test(next ?? '')) { window.location.assign(next); return }
+      if (/^\/(planner|score|programs(\/\d+)?)$/.test(next ?? '')) { window.location.assign(next); return }
       setUser(await getMe())
       setPassword('')
     } catch (err) {
@@ -51,6 +51,7 @@ export default function LoginPage() {
           <p><a href="/planner">AI 플래너</a></p>
           <p><a href="/programs">비교과 프로그램</a></p>
           <p><a href="/timetable">내 시간표</a></p>
+          <p><a href="/score">내 점수</a></p>
           {user.role === 'ADMIN' && <p><a href="/">공지 등록 화면으로</a></p>}
           <button type="button" onClick={() => { logout(); setUser(null) }}>로그아웃</button>
         </>

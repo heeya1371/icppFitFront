@@ -106,6 +106,15 @@ export interface TagRecommendation {
   message: string
 }
 
+/** GET /api/participations 응답 (ScoreSummary). 학교 기록이 아니라 본인 기록 기준이다. */
+export interface ScoreSummary {
+  targetScore: number
+  completedScore: number
+  plannedScore: number
+  remainingScore: number
+  items: { id: number; programId: number; title: string; score: number | null; status: 'PLANNED' | 'COMPLETED' }[]
+}
+
 /** 오류 응답 */
 export interface ApiErrorBody {
   code: string

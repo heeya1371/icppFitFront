@@ -51,6 +51,7 @@ export default function PlannerPage() {
         <h2>AI 플래너</h2>
         <a href="/programs">프로그램</a>
         <a href="/timetable">내 시간표</a>
+        <a href="/score">내 점수</a>
         <a href="/login">내 정보</a>
       </header>
       <div className="pg-tabs" role="group" aria-label="추천 방식">
