@@ -1,8 +1,15 @@
 const TOKEN_KEY = 'icppfit.token'
+const listeners = new Set()
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY)
-export const setToken = (token) => localStorage.setItem(TOKEN_KEY, token)
-export const clearToken = () => localStorage.removeItem(TOKEN_KEY)
+export const setToken = (token) => { localStorage.setItem(TOKEN_KEY, token); listeners.forEach((f) => f()) }
+export const clearToken = () => { localStorage.removeItem(TOKEN_KEY); listeners.forEach((f) => f()) }
+
+/** 로그인 상태가 바뀔 때 부를 함수를 등록한다. 돌려준 함수를 부르면 해제된다. */
+export function onTokenChange(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 
 /** 백엔드의 {code, message} 오류. 서버에 연결하지 못하면 status는 0이다. */
 export class ApiError extends Error {

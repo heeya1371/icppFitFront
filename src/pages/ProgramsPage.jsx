@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Icon from '../Icon.jsx'
 import { getToken } from '../api/client.js'
 import { cancelParticipation } from '../api/participations.js'
 import { listMatches, listPrograms, planProgram } from '../api/programs.js'
@@ -52,6 +53,29 @@ export default function ProgramsPage({ id = null }) {
   return <ProgramDetail item={item} judged={data.judged} onReload={async () => setData(await loadItems())} />
 }
 
+const QUICK = [['/planner', 'spark', 'AI 플래너'], ['/timetable', 'calendar', '내 시간표'], ['/score', 'chart', '내 점수'], ['/login', 'user', '내 정보']]
+
+function Hero({ judged }) {
+  return (
+    <div className="pg-hero">
+      <section className="pg-banner">
+        <div>
+          <p>강의, 알바와 겹치지 않게</p>
+          <h1>내 시간표에 맞는<br />비교과 프로그램</h1>
+          <p>시간표와 학과·학년을 보고 참여할 수 있는지 알려드려요.</p>
+        </div>
+        <Icon name="calendar" />
+      </section>
+      <nav className="pg-quick" aria-label="바로가기">
+        <ul>
+          {QUICK.map(([href, icon, label]) => <li key={href}><a href={href}><Icon name={icon} />{label}</a></li>)}
+        </ul>
+        {judged ? <a href="/planner">점수 조합 추천받기 ›</a> : <a href="/login?next=/programs">로그인 하기 ›</a>}
+      </nav>
+    </div>
+  )
+}
+
 function ProgramList({ items, judged }) {
   const [tab, setTab] = useState(() => {
     const saved = new URLSearchParams(window.location.search).get('tab')
@@ -65,15 +89,12 @@ function ProgramList({ items, judged }) {
   const shown = judged && tab !== 'ALL' ? items.filter((m) => m.status === tab) : items
 
   return (
-    <main className="pg">
-      <header className="pg-head">
+    <main className="pg pg-wide">
+      <Hero judged={judged} />
+      <header className="pg-title">
         <h2>비교과 프로그램</h2>
-        <a href="/planner">AI 플래너</a>
-        <a href="/timetable">내 시간표</a>
-        <a href="/score">내 점수</a>
-        <a href="/login">내 정보</a>
+        <p className="pg-hint">전체 {items.length}건 · 시연용 가상 데이터예요.</p>
       </header>
-      <p className="pg-hint">전체 {items.length}건 · 시연용 가상 데이터예요.</p>
       {judged ? (
         <div className="pg-tabs" role="group" aria-label="판정 결과로 보기">
           {[['ALL', '전체'], ...Object.entries(STATUS).map(([key, s]) => [key, s.label])].map(([key, label]) => (
@@ -82,8 +103,8 @@ function ProgramList({ items, judged }) {
             </button>
           ))}
         </div>
-      ) : <p><a href="/login?next=/programs">로그인</a>하면 내 시간표와 학과·학년에 맞는지 알려드려요.</p>}
-      {shown.length === 0 && <p>{items.length === 0 ? '등록된 프로그램이 없어요.' : '여기에 해당하는 프로그램이 없어요.'}</p>}
+      ) : <p className="pg-title"><a href="/login?next=/programs">로그인</a>하면 내 시간표와 학과·학년에 맞는지 알려드려요.</p>}
+      {shown.length === 0 && <p className="pg-title">{items.length === 0 ? '등록된 프로그램이 없어요.' : '여기에 해당하는 프로그램이 없어요.'}</p>}
       <ul className="pg-list">
         {[...shown].sort(byDeadline).map((item) => <li key={item.program.id}><ProgramCard item={item} /></li>)}
       </ul>
@@ -147,7 +168,7 @@ function ProgramDetail({ item, judged, onReload }) {
         {error && <p role="alert" className="pg-error">{error}</p>}
         <div className="pg-actions">
           {judged && !participationStatus && status !== 'UNAVAILABLE' && (
-            <button type="button" className="pg-primary" disabled={busy} onClick={() => change(() => planProgram(p.id))}>
+            <button type="button" className="primary" disabled={busy} onClick={() => change(() => planProgram(p.id))}>
               {busy ? '등록 중...' : '신청 예정에 넣기'}
             </button>
           )}

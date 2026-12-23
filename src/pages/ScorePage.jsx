@@ -45,10 +45,6 @@ export default function ScorePage() {
     <main className="pg">
       <header className="pg-head">
         <h2>내 점수</h2>
-        <a href="/planner">AI 플래너</a>
-        <a href="/programs">프로그램</a>
-        <a href="/timetable">내 시간표</a>
-        <a href="/login">내 정보</a>
       </header>
       <p className="pg-hint">본인 기록용이에요. 학교에 등록된 실제 점수와 다를 수 있어요.</p>
       {error && <p role="alert" className="pg-error">{error}</p>}
@@ -99,7 +95,7 @@ function Progress({ score: { targetScore, completedScore, plannedScore, remainin
 
 function Records({ title, items, busyId, action, primary = false, onAction, onRemove, empty }) {
   return (
-    <section>
+    <section className="sc-records">
       <h3>{title} {items.length}건</h3>
       {items.length === 0 ? <p className="pg-hint">{empty}</p> : (
         <ul className="sc-list">
@@ -107,7 +103,7 @@ function Records({ title, items, busyId, action, primary = false, onAction, onRe
             <li key={i.id}>
               <a href={`/programs/${i.programId}`}>{i.title}</a>
               <span>{i.score == null ? '점수 미정' : `${i.score}점`}</span>
-              <button type="button" className={primary ? 'sc-primary' : undefined} aria-label={`${i.title} ${action}`}
+              <button type="button" className={primary ? 'primary' : undefined} aria-label={`${i.title} ${action}`}
                 disabled={busyId !== null} onClick={() => onAction(i)}>{busyId === i.id ? '처리 중...' : action}</button>
               {onRemove && (
                 <button type="button" aria-label={`${i.title} 신청 예정에서 빼기`} disabled={busyId !== null}

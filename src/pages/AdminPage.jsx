@@ -3,11 +3,11 @@ import { getMe } from '../api/auth.js'
 import { getToken, request } from '../api/client.js'
 import { listPrograms } from '../api/programs.js'
 import { scheduleText, tagsOf } from './programText.js'
+import './ProgramsPage.css'
+import './AdminPage.css'
 
 const v = (x) => x ?? ''
 const orNull = (x) => (x === '' || x === undefined ? null : x)
-const box = { border: '1px solid #ccc', borderRadius: 8, padding: 12, marginBottom: 12 }
-const input = { padding: 6, marginRight: 8 }
 const AI_TIMEOUT = 30_000
 
 /** 직접 입력용 빈 초안. 대상은 비워 두어야 '확인 필요'로 판정된다. (빈 항목을 넣으면 전체 대상이 된다) */
@@ -45,7 +45,7 @@ export default function AdminPage() {
 
   if (state === 'ok') return <NoticeForm />
   return (
-    <main style={{ maxWidth: 360, margin: '48px auto', padding: 16 }}>
+    <main className="auth">
       {state === 'checking' ? <p>권한을 확인하고 있어요.</p> : (
         <>
           <p role="alert">{error || '관리자만 볼 수 있는 화면이에요.'}</p>
@@ -148,92 +148,95 @@ function NoticeForm() {
   }
 
   return (
-    <div style={{ maxWidth: 720, margin: '24px auto', padding: 16, textAlign: 'left' }}>
-      <h2>공지 등록 (관리자)</h2>
+    <main className="pg ad">
+      <header className="pg-head"><h2>공지 등록 (관리자)</h2></header>
 
-      <textarea rows={8} style={{ width: '100%' }} value={text}
+      <textarea rows={8} aria-label="공지 글" value={text}
         placeholder="공지 글을 붙여 넣으세요" onChange={(e) => setText(e.target.value)} />
-      <button onClick={extract} disabled={loading || !text.trim()}>
-        {loading ? 'AI가 읽는 중...' : 'AI로 분석'}
-      </button>
-      {!draft && (
-        <button type="button" style={{ marginLeft: 8 }} disabled={loading}
-          onClick={() => { setMsg(null); openManual() }}>직접 입력</button>
-      )}
+      <div className="ad-buttons">
+        <button className="primary" onClick={extract} disabled={loading || !text.trim()}>
+          {loading ? 'AI가 읽는 중...' : 'AI로 분석'}
+        </button>
+        {!draft && (
+          <button type="button" disabled={loading} onClick={() => { setMsg(null); openManual() }}>직접 입력</button>
+        )}
+      </div>
 
-      {msg && <p style={{ color: msg.error ? 'crimson' : 'green' }}>{msg.text}</p>}
+      {msg && <p className={msg.error ? 'error' : 'ad-ok'}>{msg.text}</p>}
 
       {draft && (
-        <div style={{ marginTop: 16 }}>
+        <div>
           <h3>{draft.id ? '공지 수정' : '새 공지'}</h3>
           {draft.warnings.length > 0 && (
-            <div style={{ ...box, background: '#fff6d6' }}>
+            <div className="ad-box ad-warn">
               <b>확인이 필요해요</b>
               <ul>{draft.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
             </div>
           )}
 
-          <div style={box}>
-            <p>제목 <input style={{ ...input, width: '80%' }} value={v(draft.title)} onChange={(e) => set('title', e.target.value)} /></p>
-            <p>주관 <input style={input} value={v(draft.organizer)} onChange={(e) => set('organizer', e.target.value)} />
-               장소 <input style={input} value={v(draft.place)} onChange={(e) => set('place', e.target.value)} /></p>
-            <p>점수 <input type="number" style={{ ...input, width: 60 }} value={v(draft.score)}
+          <div className="ad-box">
+            <p>제목 <input className="ad-grow" value={v(draft.title)} onChange={(e) => set('title', e.target.value)} /></p>
+            <p>주관 <input value={v(draft.organizer)} onChange={(e) => set('organizer', e.target.value)} />
+               장소 <input value={v(draft.place)} onChange={(e) => set('place', e.target.value)} /></p>
+            <p>점수 <input type="number" className="ad-small" value={v(draft.score)}
                  onChange={(e) => set('score', e.target.value === '' ? null : Number(e.target.value))} />
-               신청 마감 <input type="datetime-local" style={input} value={v(draft.applyDeadline)}
+               신청 마감 <input type="datetime-local" value={v(draft.applyDeadline)}
                  onChange={(e) => set('applyDeadline', e.target.value)} /></p>
             <p>유형 <select value={v(draft.scheduleType) || 'UNKNOWN'} onChange={(e) => set('scheduleType', e.target.value)}>
                  <option value="FIXED">정해진 일시</option>
                  <option value="ALWAYS">상시</option>
                  <option value="UNKNOWN">일시 불명</option>
                </select>
-               <label style={{ marginLeft: 12 }}>
+               <label>
                  <input type="checkbox" checked={draft.officialAttendance ?? false}
                    onChange={(e) => set('officialAttendance', e.target.checked)} /> 공인출석 가능
                </label></p>
-            <p>태그 <input style={{ ...input, width: '70%' }} value={tagsText} placeholder="쉼표로 구분"
+            <p>태그 <input className="ad-grow" value={tagsText} placeholder="쉼표로 구분"
                  onChange={(e) => setTagsText(e.target.value)} /></p>
           </div>
 
-          <div style={box}>
+          <div className="ad-box">
             <b>회차</b>
             {draft.sessions.map((s, i) => (
               <p key={i}>
-                <input type="datetime-local" style={input} value={v(s.startAt)} onChange={(e) => setSession(i, 'startAt', e.target.value)} />
-                ~ <input type="datetime-local" style={input} value={v(s.endAt)} onChange={(e) => setSession(i, 'endAt', e.target.value)} />
+                <input type="datetime-local" value={v(s.startAt)} onChange={(e) => setSession(i, 'startAt', e.target.value)} />
+                ~ <input type="datetime-local" value={v(s.endAt)} onChange={(e) => setSession(i, 'endAt', e.target.value)} />
                 <button onClick={() => set('sessions', draft.sessions.filter((_, j) => j !== i))}>삭제</button>
               </p>
             ))}
             <button onClick={() => set('sessions', [...draft.sessions, { startAt: '', endAt: '' }])}>회차 추가</button>
           </div>
 
-          <div style={box}>
+          <div className="ad-box">
             <b>대상</b> <small>(학과·학년을 비우면 전체, 항목이 없으면 확인 필요)</small>
             {draft.targets.map((t, i) => (
               <p key={i}>
-                학과 <input style={input} value={v(t.department)} onChange={(e) => setTarget(i, 'department', e.target.value)} />
-                학년 <input type="number" style={{ ...input, width: 50 }} value={v(t.grade)} onChange={(e) => setTarget(i, 'grade', e.target.value)} />
+                학과 <input value={v(t.department)} onChange={(e) => setTarget(i, 'department', e.target.value)} />
+                학년 <input type="number" className="ad-small" value={v(t.grade)} onChange={(e) => setTarget(i, 'grade', e.target.value)} />
                 <button onClick={() => set('targets', draft.targets.filter((_, j) => j !== i))}>삭제</button>
               </p>
             ))}
             <button onClick={() => set('targets', [...draft.targets, { department: '', grade: '' }])}>대상 추가</button>
           </div>
 
-          <button onClick={save}>확인했어요, 저장</button>
-          <button type="button" style={{ marginLeft: 8 }} onClick={() => setDraft(null)}>취소</button>
+          <div className="ad-buttons">
+            <button className="primary" onClick={save}>확인했어요, 저장</button>
+            <button type="button" onClick={() => setDraft(null)}>취소</button>
+          </div>
         </div>
       )}
 
       <h3>등록된 공지 {programs.length}건</h3>
-      {listError && <p role="alert" style={{ color: 'crimson' }}>{listError}</p>}
-      <ul style={{ padding: 0, listStyle: 'none' }}>
+      {listError && <p role="alert" className="error">{listError}</p>}
+      <ul className="ad-list">
         {programs.map((p) => (
-          <li key={p.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', padding: '8px 0', borderTop: '1px solid #eee' }}>
-            <span style={{ flex: '1 1 260px' }}>{p.title}<br /><small>{scheduleText(p)}</small></span>
+          <li key={p.id}>
+            <span>{p.title}<br /><small>{scheduleText(p)}</small></span>
             <button type="button" aria-label={`${p.title} 수정`} disabled={loading} onClick={() => edit(p)}>수정</button>
             <button type="button" aria-label={`${p.title} 삭제`} disabled={loading} onClick={() => remove(p)}>삭제</button>
           </li>
         ))}
       </ul>
-    </div>
+    </main>
   )
 }

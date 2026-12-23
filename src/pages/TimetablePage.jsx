@@ -103,11 +103,7 @@ export default function TimetablePage() {
     <main className="tt">
       <header className="tt-head">
         <h2>내 시간표</h2>
-        <a href="/planner">AI 플래너</a>
-        <a href="/programs">프로그램</a>
-        <a href="/score">내 점수</a>
-        <a href="/login">내 정보</a>
-        <button type="button" className="tt-primary" disabled={!items} onClick={() => openNew()}>+ 일정 추가</button>
+        <button type="button" className="primary" disabled={!items} onClick={() => openNew()}>+ 일정 추가</button>
       </header>
       <ul className="tt-legend" aria-label="일정 구분">
         {TYPES.map((t) => <li key={t.value} className={`tt-${t.value}`}>{t.label}</li>)}
@@ -330,7 +326,7 @@ function EventDialog({ initial, items, onClose, onChanged, onUnauthorized }) {
         <div className="tt-actions">
           {!isNew && <button type="button" className="tt-delete" disabled={busy} onClick={remove}>삭제</button>}
           <button type="button" disabled={busy} onClick={onClose}>취소</button>
-          <button type="submit" className="tt-primary" disabled={busy}>{busy ? '저장 중...' : '저장'}</button>
+          <button type="submit" className="primary" disabled={busy}>{busy ? '저장 중...' : '저장'}</button>
         </div>
       </form>
     </dialog>

@@ -26,6 +26,21 @@ export const deadlineText = (p) => (p.applyDeadline ? `${day(p.applyDeadline)} $
 export const isClosed = (p) => Boolean(p.applyDeadline) && new Date(p.applyDeadline) < new Date()
 export const tagsOf = (p) => (p.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean)
 
+const CATEGORIES = {
+  job: ['취업', '면접', '진로', '직무', '창업', '경영'],
+  tech: ['AI', '코딩', '데이터', '공학'],
+  care: ['봉사', '인성', '심리', '상담', '학생복지'],
+  global: ['글로벌', '교류'],
+}
+/** 카드의 색과 아이콘을 고르는 분야. 처음으로 맞는 태그를 따르고, 없으면 study다. */
+export function categoryOf(p) {
+  for (const tag of tagsOf(p)) {
+    const found = Object.keys(CATEGORIES).find((key) => CATEGORIES[key].includes(tag))
+    if (found) return found
+  }
+  return 'study'
+}
+
 /** 신청할 수 있는 것을 마감이 가까운 순으로, 마감된 것은 맨 뒤에 둔다. */
 export const byDeadline = ({ program: a }, { program: b }) => isClosed(a) - isClosed(b)
   || (a.applyDeadline ?? '9999').localeCompare(b.applyDeadline ?? '9999')

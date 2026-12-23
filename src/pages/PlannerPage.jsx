@@ -49,10 +49,6 @@ export default function PlannerPage() {
     <main className="pg">
       <header className="pg-head">
         <h2>AI 플래너</h2>
-        <a href="/programs">프로그램</a>
-        <a href="/timetable">내 시간표</a>
-        <a href="/score">내 점수</a>
-        <a href="/login">내 정보</a>
       </header>
       <div className="pg-tabs" role="group" aria-label="추천 방식">
         <button type="button" aria-pressed={mode === 'MESSAGE'} onClick={() => setMode('MESSAGE')}>말로 요청</button>
@@ -103,7 +99,7 @@ function MessagePlanner({ matches, onReload, onUnauthorized }) {
         <div className="pl-chips">
           {EXAMPLES.map((x) => <button key={x} type="button" onClick={() => setMessage(x)}>{x}</button>)}
         </div>
-        <button type="submit" className="pl-primary" disabled={busy || !message.trim()}>{busy ? '찾는 중...' : '조합 추천받기'}</button>
+        <button type="submit" className="primary" disabled={busy || !message.trim()}>{busy ? '찾는 중...' : '조합 추천받기'}</button>
       </form>
       <div aria-live="polite">
         {busy && <p>AI가 시간표와 점수를 보고 조합을 찾고 있어요. 30초쯤 걸릴 수 있어요.</p>}
@@ -186,7 +182,7 @@ function PlanCard({ number, plan, matches, onReload, onUnauthorized }) {
       {error && <p role="alert" className="pg-error">{error}</p>}
       {left.length === 0 ? <p>모두 신청 예정에 넣었어요. <a href="/score">내 점수</a>에서 뺄 수 있어요.</p>
         : blocked ? <p>지금은 일정이 겹치거나 참여할 수 없는 프로그램이 있어요. 다시 추천받아 주세요.</p>
-          : <button type="button" className="pl-primary" disabled={busy} onClick={planAll}>{busy ? '등록 중...' : '신청 예정에 넣기'}</button>}
+          : <button type="button" className="primary" disabled={busy} onClick={planAll}>{busy ? '등록 중...' : '신청 예정에 넣기'}</button>}
     </article>
   )
 }
@@ -243,7 +239,7 @@ function TagPlanner({ matches, onUnauthorized }) {
             <button key={t} type="button" disabled={tags.length >= MAX_TAGS} onClick={() => setTags([...tags, t])}>#{t}</button>
           ))}
         </div>
-        <button type="submit" className="pl-primary" disabled={busy || (tags.length === 0 && !cleanTag(text))}>
+        <button type="submit" className="primary" disabled={busy || (tags.length === 0 && !cleanTag(text))}>
           {busy ? '찾는 중...' : '추천받기'}
         </button>
       </form>

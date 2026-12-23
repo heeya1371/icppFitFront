@@ -1,0 +1,16 @@
+.ad textarea { display: block; width: 100%; margin-bottom: 10px; }
+.ad-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-ok { color: #1d7a41; }
+.ad-box { margin-bottom: 14px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; }
+.ad-box p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 12px; }
+.ad-box b + p { margin-top: 12px; }
+.ad-box input { min-width: 0; max-width: 100%; }
+.ad-box .ad-grow { flex: 1 1 240px; }
+.ad-box .ad-small { width: 80px; }
+.ad-warn { border-color: #f0dc9a; background: #fff8e0; }
+.ad-warn ul { margin: 6px 0 0; padding-left: 20px; }
+.ad-list { margin: 0; padding: 0; border-top: 1px solid var(--navy); list-style: none; }
+.ad-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+.ad-list li span { flex: 1 1 240px; font-weight: 500; }
+.ad-list small { color: var(--muted); font-weight: 400; }
+.ad-list button { padding: 6px 13px; font-size: 14px; }

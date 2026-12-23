@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { login, signup } from '../api/auth.js'
 
-const field = { display: 'block', width: '100%', boxSizing: 'border-box', padding: 8, margin: '4px 0 12px' }
-
 // 백엔드 NoticeExtractionService.DEPARTMENTS와 같은 표기를 쓴다. 대상 판정이 문자열 일치로 이뤄진다.
 const DEPARTMENTS = ['컴퓨터공학과', '경영학과', '전자공학과', '기계공학과']
 const OTHER = 'OTHER'
@@ -19,7 +17,6 @@ export default function SignupPage() {
     name,
     value: form[name],
     onChange: (e) => setForm({ ...form, [name]: e.target.value }),
-    style: field,
     required: true,
   })
 
@@ -47,7 +44,7 @@ export default function SignupPage() {
   }
 
   return (
-    <main style={{ maxWidth: 360, margin: '48px auto', padding: 16 }}>
+    <main className="auth">
       <form onSubmit={submit}>
         <h2>회원가입</h2>
         <label>아이디
@@ -85,8 +82,8 @@ export default function SignupPage() {
         <label>목표 점수
           <input {...bind('targetScore')} type="number" min={0} max={2147483647} step={1} />
         </label>
-        {error && <p role="alert" style={{ color: 'crimson' }}>{error}</p>}
-        <button type="submit" disabled={submitting}>{submitting ? '가입 중...' : '가입하기'}</button>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button type="submit" className="primary" disabled={submitting}>{submitting ? '가입 중...' : '가입하기'}</button>
         <p>이미 계정이 있나요? <a href="/login">로그인</a></p>
       </form>
     </main>
