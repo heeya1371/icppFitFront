@@ -1,70 +1,54 @@
-import { useEffect, useState } from 'react'
-import { getMe, login, logout } from '../api/auth.js'
-import { getToken } from '../api/client.js'
+import { useState } from 'react'
+import { login, loginAdmin } from '../api/auth.js'
+import { Logo } from '../Shell.jsx'
+import { ErrorBox, Field } from '../ui.jsx'
 
-export default function LoginPage() {
+/** 로그인에 성공하면 App이 알맞은 화면으로 옮긴다. */
+export default function LoginPage({ admin = false }) {
   const [loginId, setLoginId] = useState('')
   const [password, setPassword] = useState('')
-  /** @type {[import('../api/types').Profile | null, Function]} */
-  const [user, setUser] = useState(null)
   const [error, setError] = useState('')
-  const [checking, setChecking] = useState(() => Boolean(getToken()))
   const [submitting, setSubmitting] = useState(false)
-
-  // 저장된 토큰이 있으면 로그인 상태를 복원한다.
-  useEffect(() => {
-    if (!getToken()) return
-    let ignore = false
-    getMe()
-      .then((me) => { if (!ignore) setUser(me) })
-      .catch((e) => { if (!ignore && e.status !== 401) setError(e.message) })
-      .finally(() => { if (!ignore) setChecking(false) })
-    return () => { ignore = true }
-  }, [])
 
   async function submit(e) {
     e.preventDefault()
     setSubmitting(true); setError('')
     try {
-      await login({ loginId, password })
-      // 로그인이 필요한 화면에서 왔으면 돌려보낸다. 다른 주소로는 보내지 않는다.
-      const next = new URLSearchParams(window.location.search).get('next')
-      if (/^\/(planner|score|programs(\/\d+)?)$/.test(next ?? '')) { window.location.assign(next); return }
-      setUser(await getMe())
-      setPassword('')
+      await (admin ? loginAdmin : login)({ loginId, password })
     } catch (err) {
       setError(err.message)
-    } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <main className="auth">
-      {checking ? <p>로그인 상태를 확인하고 있어요.</p> : user ? (
-        <>
-          <h2>{user.nickname}님, 반가워요</h2>
-          <p>{[user.department, user.grade && `${user.grade}학년`].filter(Boolean).join(' · ')}</p>
-          <p>목표 점수 {user.targetScore}점</p>
-          {user.role === 'ADMIN' && <p><a href="/">공지 등록 화면으로</a></p>}
-          <button type="button" onClick={() => { logout(); setUser(null) }}>로그아웃</button>
-        </>
-      ) : (
-        <form onSubmit={submit}>
-          <h2>로그인</h2>
-          <label>아이디
-            <input name="loginId" autoComplete="username" required
+    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <form onSubmit={submit} className="card w-full max-w-[480px] px-6 py-9 sm:px-10">
+        <Logo />
+        <h1 className="mt-7 text-[26px] font-bold">{admin ? '관리자 로그인' : '반가워요!'}</h1>
+        <p className="mt-1.5 text-[15px] text-muted">
+          {admin ? '관리자 권한이 있는 계정만 들어갈 수 있어요.' : '로그인하고 내 비교과 활동을 확인해요.'}
+        </p>
+        <div className="mt-7 space-y-4">
+          <Field label="아이디">
+            <input className="input" name="loginId" autoComplete="username" required placeholder="아이디를 입력해 주세요"
               value={loginId} onChange={(e) => setLoginId(e.target.value)} />
-          </label>
-          <label>비밀번호
-            <input name="password" type="password" autoComplete="current-password" required
-              value={password} onChange={(e) => setPassword(e.target.value)} />
-          </label>
-          {error && <p role="alert" className="error">{error}</p>}
-          <button type="submit" className="primary" disabled={submitting}>{submitting ? '로그인 중...' : '로그인'}</button>
-          <p>계정이 없나요? <a href="/signup">회원가입</a></p>
-        </form>
-      )}
+          </Field>
+          <Field label="비밀번호">
+            <input className="input" name="password" type="password" autoComplete="current-password" required
+              placeholder="비밀번호를 입력해 주세요" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </Field>
+        </div>
+        {error && <ErrorBox>{error}</ErrorBox>}
+        <button type="submit" className="btn-primary mt-6 w-full py-3 text-base" disabled={submitting}>
+          {submitting ? '로그인 중...' : '로그인'}
+        </button>
+        {!admin && (
+          <p className="mt-5 text-center text-sm text-muted">아직 계정이 없나요? <a className="link" href="/signup">회원가입</a></p>
+        )}
+      </form>
+      <p className="mt-5 text-center text-[13px] text-muted">연결된 서비스가 준비되지 않았다면 로그인할 수 없어요.</p>
+      <a className="link mt-2 text-sm" href={admin ? '/login' : '/admin/login'}>{admin ? '학생 로그인' : '관리자 로그인'}</a>
     </main>
   )
 }

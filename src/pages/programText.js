@@ -26,19 +26,10 @@ export const deadlineText = (p) => (p.applyDeadline ? `${day(p.applyDeadline)} $
 export const isClosed = (p) => Boolean(p.applyDeadline) && new Date(p.applyDeadline) < new Date()
 export const tagsOf = (p) => (p.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean)
 
-const CATEGORIES = {
-  job: ['취업', '면접', '진로', '직무', '창업', '경영'],
-  tech: ['AI', '코딩', '데이터', '공학'],
-  care: ['봉사', '인성', '심리', '상담', '학생복지'],
-  global: ['글로벌', '교류'],
-}
-/** 카드의 색과 아이콘을 고르는 분야. 처음으로 맞는 태그를 따르고, 없으면 study다. */
-export function categoryOf(p) {
-  for (const tag of tagsOf(p)) {
-    const found = Object.keys(CATEGORIES).find((key) => CATEGORIES[key].includes(tag))
-    if (found) return found
-  }
-  return 'study'
+/** 이름, 주관, 태그에 검색어가 들어 있는지. 띄어쓰기로 나눈 낱말이 모두 있어야 한다. */
+export function matchesSearch(p, search) {
+  const text = [p.title, p.organizer, p.tags].join(' ').toLowerCase()
+  return search.toLowerCase().split(/\s+/).every((word) => text.includes(word.replace(/^#/, '')))
 }
 
 /** 신청할 수 있는 것을 마감이 가까운 순으로, 마감된 것은 맨 뒤에 둔다. */
@@ -46,9 +37,9 @@ export const byDeadline = ({ program: a }, { program: b }) => isClosed(a) - isCl
   || (a.applyDeadline ?? '9999').localeCompare(b.applyDeadline ?? '9999')
 
 export const STATUS = {
-  AVAILABLE: { label: '가능', detail: '참여할 수 있어요.' },
-  OFFICIAL_ATTENDANCE: { label: '공인출석', detail: '강의와 겹치지만 공인출석으로 참여할 수 있어요.' },
-  CHECK: { label: '확인 필요', detail: '공지를 확인해야 해요.' },
-  UNAVAILABLE: { label: '불가', detail: '참여할 수 없어요.' },
+  AVAILABLE: { label: '가능', color: 'bg-emerald-50 text-emerald-800', detail: '참여할 수 있어요.' },
+  OFFICIAL_ATTENDANCE: { label: '공인출석', color: 'bg-blue-100 text-blue-900', detail: '강의와 겹치지만 공인출석으로 참여할 수 있어요.' },
+  CHECK: { label: '확인 필요', color: 'bg-amber-100 text-amber-900', detail: '공지를 확인해야 해요.' },
+  UNAVAILABLE: { label: '불가', color: 'bg-red-50 text-red-800', detail: '참여할 수 없어요.' },
 }
 export const PARTICIPATION_LABEL = { PLANNED: '신청 예정', COMPLETED: '이수 완료' }

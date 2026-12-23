@@ -12,6 +12,9 @@ export interface SignupRequest {
   targetScore: number
 }
 
+/** PUT /api/me 요청 */
+export type ProfileRequest = Omit<SignupRequest, 'loginId' | 'password'>
+
 /** POST /api/auth/login 요청 */
 export interface LoginRequest {
   loginId: string
@@ -67,6 +70,8 @@ export interface Program {
   scheduleType: 'FIXED' | 'ALWAYS' | 'UNKNOWN'
   tags: string | null
   officialAttendance: boolean
+  /** 시연용 가상 프로그램 */
+  example: boolean
   sessions: { startAt: string | null; endAt: string | null }[]
   /** 학과·학년이 null이면 전체, 배열이 비면 대상 정보 없음 */
   targets: { department: string | null; grade: number | null }[]
@@ -112,7 +117,17 @@ export interface ScoreSummary {
   completedScore: number
   plannedScore: number
   remainingScore: number
-  items: { id: number; programId: number; title: string; score: number | null; status: 'PLANNED' | 'COMPLETED' }[]
+  items: { id: number; programId: number; title: string; score: number | null; status: 'PLANNED' | 'COMPLETED'; example: boolean }[]
+}
+
+/** GET /api/admin/programs/{id}/participations 응답 항목 */
+export interface Activity {
+  id: number
+  loginId: string | null
+  nickname: string
+  department: string | null
+  grade: number | null
+  status: 'PLANNED' | 'COMPLETED'
 }
 
 /** 오류 응답 */

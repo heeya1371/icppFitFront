@@ -5,7 +5,7 @@
 
 > 프로그램 데이터는 모두 시연용으로 만든 **가상 데이터**입니다.
 
-기술: React, Vite
+기술: React(JavaScript), Vite, Tailwind CSS
 
 ## 실행 방법
 
@@ -25,12 +25,17 @@ npm run dev
 
 | 경로 | 화면 |
 |---|---|
-| `/signup`, `/login` | 회원가입, 로그인 |
-| `/timetable` | 시간표 (강의·아르바이트·개인일정) |
-| `/programs`, `/programs/{id}` | 프로그램 목록과 판정, 상세, 신청 예정, 링크 복사 |
+| `/login`, `/signup` | 학생 로그인, 회원가입 |
+| `/` | 학생 대시보드 (점수, 추천 프로그램) |
 | `/planner` | AI 플래너 (말로 요청, 관심 태그) |
+| `/programs`, `/programs/{id}` | 프로그램 탐색과 판정, 상세, 신청 예정 |
+| `/timetable` | 내 시간표 (강의·아르바이트·개인일정) |
 | `/score` | 내 점수, 이수 처리 |
-| `/` | 공지 등록·수정·삭제 (관리자) |
+| `/me` | 내 정보 수정 |
+| `/admin/login` | 관리자 로그인 |
+| `/admin` | 관리자 대시보드 (프로그램별 학생 활동) |
+| `/admin/programs`, `/admin/programs/{id}` | 프로그램 검색, 상세, 삭제 |
+| `/admin/notices`, `/admin/notices/{id}` | 공지 등록, 수정 |
 
 관리자 계정을 만드는 방법은 백엔드 README에 있습니다.
 

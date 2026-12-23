@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { addBusyTime, deleteBusyTime, listBusyTimes, updateBusyTime } from '../api/busyTimes.js'
-import { getToken } from '../api/client.js'
+import { ErrorBox, Field, Loading, PageHead } from '../ui.jsx'
 import './TimetablePage.css'
 
 const DAYS = [
@@ -60,37 +60,21 @@ function layout(items) {
 
 export default function TimetablePage() {
   const [items, setItems] = useState(null)
-  const [needLogin, setNeedLogin] = useState(() => !getToken())
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(null)
 
-  function failed(e) {
-    if (e.status === 401) setNeedLogin(true)
-    else setError(e.message)
-  }
-
   async function reload() {
     setError('')
-    try { setItems(await listBusyTimes()) } catch (e) { failed(e) }
+    try { setItems(await listBusyTimes()) } catch (e) { setError(e.message) }
   }
 
   useEffect(() => {
-    if (!getToken()) return
     let ignore = false
     listBusyTimes()
       .then((list) => { if (!ignore) setItems(list) })
-      .catch((e) => { if (!ignore) failed(e) })
+      .catch((e) => { if (!ignore) setError(e.message) })
     return () => { ignore = true }
   }, [])
-
-  if (needLogin) {
-    return (
-      <main className="tt">
-        <p role="alert">로그인하면 시간표를 볼 수 있어요.</p>
-        <a href="/login">로그인 화면으로</a>
-      </main>
-    )
-  }
 
   const openNew = (dayOfWeek = 'MONDAY', startTime = '09:00', endTime = '10:00') =>
     setEditing({ id: null, type: 'CLASS', title: '', validFrom: '', validTo: '',
@@ -100,19 +84,18 @@ export default function TimetablePage() {
       slots: [{ key: 0, dayOfWeek: b.dayOfWeek, startTime: b.startTime.slice(0, 5), endTime: b.endTime.slice(0, 5) }] })
 
   return (
-    <main className="tt">
-      <header className="tt-head">
-        <h2>내 시간표</h2>
-        <button type="button" className="primary" disabled={!items} onClick={() => openNew()}>+ 일정 추가</button>
-      </header>
+    <div className="tt">
+      <PageHead title="내 시간표" desc="강의, 아르바이트, 개인일정을 넣으면 프로그램 판정에 바로 반영돼요.">
+        <button type="button" className="btn-primary" disabled={!items} onClick={() => openNew()}>+ 일정 추가</button>
+      </PageHead>
       <ul className="tt-legend" aria-label="일정 구분">
         {TYPES.map((t) => <li key={t.value} className={`tt-${t.value}`}>{t.label}</li>)}
       </ul>
-      {error && <p role="alert" className="tt-error">{error} <button type="button" onClick={reload}>다시 시도</button></p>}
-      {!items && !error && <p>시간표를 불러오고 있어요.</p>}
+      {error && <ErrorBox onRetry={reload}>{error}</ErrorBox>}
+      {!items && !error && <Loading>시간표를 불러오고 있어요.</Loading>}
       {items && (
         <>
-          <p className="tt-hint">
+          <p className="my-3 text-sm text-muted">
             {items.length === 0 ? '아직 일정이 없어요. ' : ''}빈칸을 누르거나 끌어서 추가하고, 일정을 누르면 고칠 수 있어요.
           </p>
           <Grid items={items} onPick={openNew} onOpen={openEdit} />
@@ -120,9 +103,9 @@ export default function TimetablePage() {
       )}
       {editing && (
         <EventDialog initial={editing} items={items} onClose={() => setEditing(null)}
-          onChanged={reload} onUnauthorized={() => setNeedLogin(true)} />
+          onChanged={reload} />
       )}
-    </main>
+    </div>
   )
 }
 
@@ -192,7 +175,7 @@ function Grid({ items, onPick, onOpen }) {
   )
 }
 
-function EventDialog({ initial, items, onClose, onChanged, onUnauthorized }) {
+function EventDialog({ initial, items, onClose, onChanged }) {
   const ref = useRef(null)
   const nextKey = useRef(1)
   const [form, setForm] = useState(initial)
@@ -229,8 +212,7 @@ function EventDialog({ initial, items, onClose, onChanged, onUnauthorized }) {
   }
 
   function failed(e) {
-    if (e.status === 401) onUnauthorized()
-    else setError(e.message)
+    setError(e.message)
     setBusy(false)
   }
 
@@ -272,61 +254,61 @@ function EventDialog({ initial, items, onClose, onChanged, onUnauthorized }) {
     <dialog ref={ref} className="tt-dialog" aria-labelledby="tt-dialog-title"
       onCancel={(e) => { e.preventDefault(); if (!busy) onClose() }}>
       <form onSubmit={save}>
-        <h3 id="tt-dialog-title">{isNew ? '일정 추가' : '일정 수정'}</h3>
+        <h2 id="tt-dialog-title" className="mb-4 text-lg font-bold">{isNew ? '일정 추가' : '일정 수정'}</h2>
 
         <fieldset className="tt-types">
-          <legend>구분</legend>
+          <legend className="label">구분</legend>
           {TYPES.map((t) => (
             <label key={t.value} className={`tt-${t.value}`}>
-              <input type="radio" name="type" value={t.value} checked={form.type === t.value}
+              <input type="radio" className="accent-brand" name="type" value={t.value} checked={form.type === t.value}
                 onChange={() => set('type', t.value)} /> {t.label}
             </label>
           ))}
         </fieldset>
 
-        <label className="tt-field">이름
-          <input name="title" maxLength={100} value={form.title} onChange={(e) => set('title', e.target.value)}
+        <Field label="이름" className="mb-4">
+          <input className="input" name="title" maxLength={100} value={form.title} onChange={(e) => set('title', e.target.value)}
             placeholder={TYPES.find((t) => t.value === form.type).placeholder} />
-        </label>
+        </Field>
 
         <fieldset>
-          <legend>요일과 시간</legend>
+          <legend className="label">요일과 시간</legend>
           {form.slots.map((s) => (
             <div key={s.key} className="tt-slot">
-              <select aria-label="요일" value={s.dayOfWeek} onChange={(e) => setSlot(s.key, 'dayOfWeek', e.target.value)}>
+              <select className="input" aria-label="요일" value={s.dayOfWeek} onChange={(e) => setSlot(s.key, 'dayOfWeek', e.target.value)}>
                 {DAYS.map(([day]) => <option key={day} value={day}>{DAY_LABEL[day]}</option>)}
               </select>
-              <input type="time" aria-label="시작 시각" required value={s.startTime}
+              <input className="input" type="time" aria-label="시작 시각" required value={s.startTime}
                 onChange={(e) => setSlot(s.key, 'startTime', e.target.value)} />
               ~
-              <input type="time" aria-label="종료 시각" required value={s.endTime}
+              <input className="input" type="time" aria-label="종료 시각" required value={s.endTime}
                 onChange={(e) => setSlot(s.key, 'endTime', e.target.value)} />
               {form.slots.length > 1 && (
-                <button type="button" aria-label="이 시간 빼기"
+                <button type="button" className="btn" aria-label="이 시간 빼기"
                   onClick={() => set('slots', form.slots.filter((x) => x.key !== s.key))}>×</button>
               )}
             </div>
           ))}
-          {isNew && <button type="button" onClick={addSlot}>+ 시간 추가</button>}
+          {isNew && <button type="button" className="btn" onClick={addSlot}>+ 시간 추가</button>}
         </fieldset>
 
         <fieldset>
-          <legend>적용 기간 (선택)</legend>
+          <legend className="label">적용 기간 (선택)</legend>
           <div className="tt-slot">
-            <input type="date" aria-label="적용 시작일" value={form.validFrom} onChange={(e) => set('validFrom', e.target.value)} />
+            <input className="input" type="date" aria-label="적용 시작일" value={form.validFrom} onChange={(e) => set('validFrom', e.target.value)} />
             ~
-            <input type="date" aria-label="적용 종료일" value={form.validTo} onChange={(e) => set('validTo', e.target.value)} />
+            <input className="input" type="date" aria-label="적용 종료일" value={form.validTo} onChange={(e) => set('validTo', e.target.value)} />
           </div>
-          <small>비워 두면 매주 계속 적용돼요.</small>
+          <small className="text-muted">비워 두면 매주 계속 적용돼요.</small>
         </fieldset>
 
-        {conflicts.length > 0 && <p className="tt-warn">이미 있는 일정과 겹쳐요: {conflicts.join(', ')}</p>}
-        {error && <p role="alert" className="tt-error">{error}</p>}
+        {conflicts.length > 0 && <p className="tt-warn mb-3 text-sm text-amber-800">이미 있는 일정과 겹쳐요: {conflicts.join(', ')}</p>}
+        {error && <ErrorBox>{error}</ErrorBox>}
 
         <div className="tt-actions">
-          {!isNew && <button type="button" className="tt-delete" disabled={busy} onClick={remove}>삭제</button>}
-          <button type="button" disabled={busy} onClick={onClose}>취소</button>
-          <button type="submit" className="primary" disabled={busy}>{busy ? '저장 중...' : '저장'}</button>
+          {!isNew && <button type="button" className="btn btn-danger mr-auto" disabled={busy} onClick={remove}>삭제</button>}
+          <button type="button" className="btn" disabled={busy} onClick={onClose}>취소</button>
+          <button type="submit" className="btn-primary" disabled={busy}>{busy ? '저장 중...' : '저장'}</button>
         </div>
       </form>
     </dialog>

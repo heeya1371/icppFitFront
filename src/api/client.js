@@ -25,10 +25,9 @@ export class ApiError extends Error {
  * API 호출. 저장된 토큰이 있으면 Authorization 헤더에 넣는다.
  * body가 문자열이면 text/plain으로, 그 외에는 JSON으로 보낸다.
  * @param {string} path '/api'를 뺀 경로
- * @param {{ method?: string, body?: unknown, auth?: boolean }} [options]
+ * @param {{ method?: string, body?: unknown, auth?: boolean, token?: string }} [options] token은 저장하기 전의 토큰을 써 볼 때만 준다.
  */
-export async function request(path, { method = 'GET', body, auth = true } = {}) {
-  const token = auth ? getToken() : null
+export async function request(path, { method = 'GET', body, auth = true, token = auth ? getToken() : null } = {}) {
   const headers = {}
   if (token) headers.Authorization = `Bearer ${token}`
   const isText = typeof body === 'string'
