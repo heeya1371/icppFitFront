@@ -10,7 +10,7 @@ const OTHER = 'OTHER'
 export default function SignupPage() {
   const [form, setForm] = useState({
     loginId: '', password: '', passwordCheck: '', nickname: '',
-    department: '', otherDepartment: '', grade: '', targetScore: '', rankingOptIn: false,
+    department: '', otherDepartment: '', grade: '', targetScore: '',
   })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -35,7 +35,6 @@ export default function SignupPage() {
         department: form.department === OTHER ? form.otherDepartment.trim() : form.department,
         grade: Number(form.grade),
         targetScore: Number(form.targetScore),
-        rankingOptIn: form.rankingOptIn,
       })
     } catch (err) {
       setError(err.message)
@@ -85,10 +84,6 @@ export default function SignupPage() {
         </label>
         <label>목표 점수
           <input {...bind('targetScore')} type="number" min={0} max={2147483647} step={1} />
-        </label>
-        <label style={{ display: 'block', marginBottom: 12 }}>
-          <input type="checkbox" name="rankingOptIn" checked={form.rankingOptIn}
-            onChange={(e) => setForm({ ...form, rankingOptIn: e.target.checked })} /> 랭킹에 참여할게요 (선택)
         </label>
         {error && <p role="alert" style={{ color: 'crimson' }}>{error}</p>}
         <button type="submit" disabled={submitting}>{submitting ? '가입 중...' : '가입하기'}</button>

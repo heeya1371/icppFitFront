@@ -10,7 +10,6 @@ export interface SignupRequest {
   department: string
   grade: number
   targetScore: number
-  rankingOptIn?: boolean
 }
 
 /** POST /api/auth/login 요청 */
@@ -33,7 +32,6 @@ export interface Profile {
   department: string | null
   grade: number | null
   targetScore: number
-  rankingOptIn: boolean
 }
 
 /** 오류 응답 */
