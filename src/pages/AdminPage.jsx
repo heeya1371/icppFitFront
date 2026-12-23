@@ -1,11 +1,44 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { getMe } from '../api/auth.js'
+import { getToken, request } from '../api/client.js'
 
 const v = (x) => x ?? ''
 const orNull = (x) => (x === '' || x === undefined ? null : x)
 const box = { border: '1px solid #ccc', borderRadius: 8, padding: 12, marginBottom: 12 }
 const input = { padding: 6, marginRight: 8 }
 
+/** 화면 안내용 검사다. 실제 권한은 백엔드가 /api/admin/**에서 검사한다. */
 export default function AdminPage() {
+  const [state, setState] = useState(() => (getToken() ? 'checking' : 'denied'))
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!getToken()) return
+    let ignore = false
+    getMe()
+      .then((me) => { if (!ignore) setState(me.role === 'ADMIN' ? 'ok' : 'denied') })
+      .catch((e) => {
+        if (ignore) return
+        if (e.status !== 401) setError(e.message)
+        setState('denied')
+      })
+    return () => { ignore = true }
+  }, [])
+
+  if (state === 'ok') return <NoticeForm />
+  return (
+    <main style={{ maxWidth: 360, margin: '48px auto', padding: 16 }}>
+      {state === 'checking' ? <p>권한을 확인하고 있어요.</p> : (
+        <>
+          <p role="alert">{error || '관리자만 볼 수 있는 화면이에요.'}</p>
+          <a href="/login">로그인 화면으로</a>
+        </>
+      )}
+    </main>
+  )
+}
+
+function NoticeForm() {
   const [text, setText] = useState('')
   const [draft, setDraft] = useState(null)
   const [tagsText, setTagsText] = useState('')
@@ -21,17 +54,11 @@ export default function AdminPage() {
   async function extract() {
     setLoading(true); setMsg(null); setDraft(null)
     try {
-      const res = await fetch('/api/admin/programs/extract', {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        body: text,
-      })
-      const data = await res.json()
-      if (!res.ok) { setMsg({ error: true, text: data.message }); return }
+      const data = await request('/admin/programs/extract', { method: 'POST', body: text })
       setDraft({ ...data, sessions: data.sessions ?? [], targets: data.targets ?? [], warnings: data.warnings ?? [] })
       setTagsText((data.tags ?? []).join(', '))
-    } catch {
-      setMsg({ error: true, text: '서버에 연결하지 못했어요.' })
+    } catch (e) {
+      setMsg({ error: true, text: e.message })
     } finally {
       setLoading(false)
     }
@@ -53,17 +80,11 @@ export default function AdminPage() {
       sourceText: text,
     }
     try {
-      const res = await fetch('/api/admin/programs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const data = await res.json()
-      if (!res.ok) { setMsg({ error: true, text: data.message }); return }
+      const data = await request('/admin/programs', { method: 'POST', body })
       setMsg({ error: false, text: `저장했어요. (ID ${data.id})` })
       setDraft(null); setText('')
-    } catch {
-      setMsg({ error: true, text: '서버에 연결하지 못했어요.' })
+    } catch (e) {
+      setMsg({ error: true, text: e.message })
     }
   }
 

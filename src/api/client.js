@@ -15,7 +15,8 @@ export class ApiError extends Error {
 }
 
 /**
- * JSON API 호출. 저장된 토큰이 있으면 Authorization 헤더에 넣는다.
+ * API 호출. 저장된 토큰이 있으면 Authorization 헤더에 넣는다.
+ * body가 문자열이면 text/plain으로, 그 외에는 JSON으로 보낸다.
  * @param {string} path '/api'를 뺀 경로
  * @param {{ method?: string, body?: unknown, auth?: boolean }} [options]
  */
@@ -23,14 +24,15 @@ export async function request(path, { method = 'GET', body, auth = true } = {}) 
   const token = auth ? getToken() : null
   const headers = {}
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const isText = typeof body === 'string'
+  if (body !== undefined) headers['Content-Type'] = isText ? 'text/plain; charset=utf-8' : 'application/json'
 
   let res
   try {
     res = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isText ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, 'NETWORK', '서버에 연결하지 못했어요.')
