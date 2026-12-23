@@ -6,6 +6,22 @@ const v = (x) => x ?? ''
 const orNull = (x) => (x === '' || x === undefined ? null : x)
 const box = { border: '1px solid #ccc', borderRadius: 8, padding: 12, marginBottom: 12 }
 const input = { padding: 6, marginRight: 8 }
+const AI_TIMEOUT = 30_000
+
+/** 직접 입력용 빈 초안. 대상은 비워 두어야 '확인 필요'로 판정된다. (빈 항목을 넣으면 전체 대상이 된다) */
+const emptyDraft = () => ({
+  title: '', organizer: '', place: '', score: null, applyDeadline: null, scheduleType: 'FIXED',
+  officialAttendance: false, sessions: [{ startAt: '', endAt: '' }], targets: [], tags: [], warnings: [],
+})
+
+/** 제한 시간 안에 끝나지 않으면 실패로 본다. 늦게 온 결과는 버려진다. */
+function withTimeout(promise) {
+  let timer
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('AI 응답이 늦어요. 직접 입력해 주세요.')), AI_TIMEOUT)
+  })
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer))
+}
 
 /** 화면 안내용 검사다. 실제 권한은 백엔드가 /api/admin/**에서 검사한다. */
 export default function AdminPage() {
@@ -51,14 +67,20 @@ function NoticeForm() {
   const setTarget = (i, k, val) =>
     set('targets', draft.targets.map((t, j) => (j === i ? { ...t, [k]: val } : t)))
 
+  function openManual() {
+    setDraft(emptyDraft()); setTagsText('')
+  }
+
   async function extract() {
     setLoading(true); setMsg(null); setDraft(null)
     try {
-      const data = await request('/admin/programs/extract', { method: 'POST', body: text })
+      const data = await withTimeout(request('/admin/programs/extract', { method: 'POST', body: text }))
       setDraft({ ...data, sessions: data.sessions ?? [], targets: data.targets ?? [], warnings: data.warnings ?? [] })
       setTagsText((data.tags ?? []).join(', '))
     } catch (e) {
       setMsg({ error: true, text: e.message })
+      // 로그인·권한 문제가 아니면 AI 없이도 등록할 수 있게 빈 폼을 연다
+      if (e.status !== 401 && e.status !== 403) openManual()
     } finally {
       setLoading(false)
     }
@@ -97,6 +119,10 @@ function NoticeForm() {
       <button onClick={extract} disabled={loading || !text.trim()}>
         {loading ? 'AI가 읽는 중...' : 'AI로 분석'}
       </button>
+      {!draft && (
+        <button type="button" style={{ marginLeft: 8 }} disabled={loading}
+          onClick={() => { setMsg(null); openManual() }}>직접 입력</button>
+      )}
 
       {msg && <p style={{ color: msg.error ? 'crimson' : 'green' }}>{msg.text}</p>}
 
