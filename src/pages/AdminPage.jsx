@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getMe } from '../api/auth.js'
 import { getToken, request } from '../api/client.js'
+import { listPrograms } from '../api/programs.js'
+import { scheduleText, tagsOf } from './programText.js'
 
 const v = (x) => x ?? ''
 const orNull = (x) => (x === '' || x === undefined ? null : x)
@@ -61,6 +63,39 @@ function NoticeForm() {
   const [msg, setMsg] = useState(null)
   const [loading, setLoading] = useState(false)
 
+  // id가 있는 draft는 이미 등록된 공지를 고치는 중이라는 뜻이다
+  const [programs, setPrograms] = useState([])
+  const [listError, setListError] = useState('')
+
+  const showPrograms = (list) => { setPrograms([...list].sort((a, b) => b.id - a.id)); setListError('') }
+  const reload = () => listPrograms().then(showPrograms).catch((e) => setListError(e.message))
+  useEffect(() => {
+    let ignore = false
+    listPrograms()
+      .then((list) => { if (!ignore) showPrograms(list) })
+      .catch((e) => { if (!ignore) setListError(e.message) })
+    return () => { ignore = true }
+  }, [])
+
+  function edit(p) {
+    setMsg(null); setText('')
+    setDraft({ ...p, warnings: [] }); setTagsText(tagsOf(p).join(', '))
+    window.scrollTo(0, 0)
+  }
+
+  async function remove(p) {
+    if (!window.confirm(`'${p.title}' 공지를 삭제할까요? 되돌릴 수 없어요.`)) return
+    setMsg(null)
+    try {
+      await request(`/admin/programs/${p.id}`, { method: 'DELETE' })
+      if (draft?.id === p.id) setDraft(null)
+      setMsg({ error: false, text: `'${p.title}' 공지를 삭제했어요.` })
+      await reload()
+    } catch (e) {
+      setMsg({ error: true, text: e.message })
+    }
+  }
+
   const set = (k, val) => setDraft({ ...draft, [k]: val })
   const setSession = (i, k, val) =>
     set('sessions', draft.sessions.map((s, j) => (j === i ? { ...s, [k]: val } : s)))
@@ -87,9 +122,10 @@ function NoticeForm() {
   }
 
   async function save() {
+    const { id, ...fields } = draft
     const body = {
       draft: {
-        ...draft,
+        ...fields,
         score: draft.score === '' ? null : draft.score,
         applyDeadline: orNull(draft.applyDeadline),
         tags: tagsText.split(',').map((t) => t.trim()).filter(Boolean),
@@ -99,12 +135,13 @@ function NoticeForm() {
           grade: t.grade === '' || t.grade == null ? null : Number(t.grade),
         })),
       },
-      sourceText: text,
+      sourceText: id ? null : text,   // 고칠 때는 처음 등록한 원문을 그대로 둔다
     }
     try {
-      const data = await request('/admin/programs', { method: 'POST', body })
-      setMsg({ error: false, text: `저장했어요. (ID ${data.id})` })
+      const data = await request(id ? `/admin/programs/${id}` : '/admin/programs', { method: id ? 'PUT' : 'POST', body })
+      setMsg({ error: false, text: id ? '수정했어요.' : `저장했어요. (ID ${data.id})` })
       setDraft(null); setText('')
+      await reload()
     } catch (e) {
       setMsg({ error: true, text: e.message })
     }
@@ -128,6 +165,7 @@ function NoticeForm() {
 
       {draft && (
         <div style={{ marginTop: 16 }}>
+          <h3>{draft.id ? '공지 수정' : '새 공지'}</h3>
           {draft.warnings.length > 0 && (
             <div style={{ ...box, background: '#fff6d6' }}>
               <b>확인이 필요해요</b>
@@ -181,8 +219,21 @@ function NoticeForm() {
           </div>
 
           <button onClick={save}>확인했어요, 저장</button>
+          <button type="button" style={{ marginLeft: 8 }} onClick={() => setDraft(null)}>취소</button>
         </div>
       )}
+
+      <h3>등록된 공지 {programs.length}건</h3>
+      {listError && <p role="alert" style={{ color: 'crimson' }}>{listError}</p>}
+      <ul style={{ padding: 0, listStyle: 'none' }}>
+        {programs.map((p) => (
+          <li key={p.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', padding: '8px 0', borderTop: '1px solid #eee' }}>
+            <span style={{ flex: '1 1 260px' }}>{p.title}<br /><small>{scheduleText(p)}</small></span>
+            <button type="button" aria-label={`${p.title} 수정`} disabled={loading} onClick={() => edit(p)}>수정</button>
+            <button type="button" aria-label={`${p.title} 삭제`} disabled={loading} onClick={() => remove(p)}>삭제</button>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
