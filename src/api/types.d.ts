@@ -34,6 +34,28 @@ export interface Profile {
   targetScore: number
 }
 
+export type DayOfWeek =
+  'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
+
+/** CLASS 강의, WORK 아르바이트, ETC 개인일정 */
+export type BusyType = 'CLASS' | 'WORK' | 'ETC'
+
+/** POST /api/busy-times, PUT /api/busy-times/{id} 요청. 날짜가 null이면 기간 제한이 없다. */
+export interface BusyTimeRequest {
+  dayOfWeek: DayOfWeek
+  startTime: string
+  endTime: string
+  type: BusyType
+  title: string | null
+  validFrom: string | null
+  validTo: string | null
+}
+
+/** GET /api/busy-times 응답 항목. 시각은 HH:mm:ss로 온다. */
+export interface BusyTime extends BusyTimeRequest {
+  id: number
+}
+
 /** 오류 응답 */
 export interface ApiErrorBody {
   code: string
