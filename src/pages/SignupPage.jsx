@@ -80,7 +80,7 @@ export default function SignupPage() {
         <label>학년
           <select {...bind('grade')}>
             <option value="">선택해 주세요</option>
-            {[1, 2, 3, 4, 5, 6].map((g) => <option key={g} value={g}>{g}학년</option>)}
+            {[1, 2, 3, 4].map((g) => <option key={g} value={g}>{g}학년</option>)}
           </select>
         </label>
         <label>목표 점수
