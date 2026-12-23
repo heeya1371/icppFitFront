@@ -121,7 +121,11 @@ function NoticeForm() {
                  <option value="FIXED">정해진 일시</option>
                  <option value="ALWAYS">상시</option>
                  <option value="UNKNOWN">일시 불명</option>
-               </select></p>
+               </select>
+               <label style={{ marginLeft: 12 }}>
+                 <input type="checkbox" checked={draft.officialAttendance ?? false}
+                   onChange={(e) => set('officialAttendance', e.target.checked)} /> 공인출석 가능
+               </label></p>
             <p>태그 <input style={{ ...input, width: '70%' }} value={tagsText} placeholder="쉼표로 구분"
                  onChange={(e) => setTagsText(e.target.value)} /></p>
           </div>
