@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getToken } from '../api/client.js'
-import { changeParticipation, getScore } from '../api/participations.js'
+import { cancelParticipation, changeParticipation, getScore } from '../api/participations.js'
 import './ProgramsPage.css'
 import './ScorePage.css'
 
@@ -24,10 +24,10 @@ export default function ScorePage() {
     return () => { ignore = true }
   }, [])
 
-  async function change(item, status) {
+  async function change(item, send) {
     setBusyId(item.id); setError('')
     try {
-      await changeParticipation(item.id, status)
+      await send(item.id)
       setScore(await getScore())
     } catch (e) { failed(e) } finally { setBusyId(null) }
   }
@@ -57,10 +57,11 @@ export default function ScorePage() {
         <>
           <Progress score={score} />
           <Records title="신청 예정" items={score.items.filter((i) => i.status === 'PLANNED')} busyId={busyId}
-            action="이수 처리" primary onAction={(i) => change(i, 'COMPLETED')}
+            action="이수 처리" primary onAction={(i) => change(i, (id) => changeParticipation(id, 'COMPLETED'))}
+            onRemove={(i) => change(i, cancelParticipation)}
             empty={<>신청 예정인 프로그램이 없어요. <a href="/planner">추천받으러 가기</a></>} />
           <Records title="이수 완료" items={score.items.filter((i) => i.status === 'COMPLETED')} busyId={busyId}
-            action="신청 예정으로 되돌리기" onAction={(i) => change(i, 'PLANNED')}
+            action="신청 예정으로 되돌리기" onAction={(i) => change(i, (id) => changeParticipation(id, 'PLANNED'))}
             empty="아직 이수한 프로그램이 없어요." />
         </>
       )}
@@ -96,7 +97,7 @@ function Progress({ score: { targetScore, completedScore, plannedScore, remainin
   )
 }
 
-function Records({ title, items, busyId, action, primary = false, onAction, empty }) {
+function Records({ title, items, busyId, action, primary = false, onAction, onRemove, empty }) {
   return (
     <section>
       <h3>{title} {items.length}건</h3>
@@ -108,6 +109,10 @@ function Records({ title, items, busyId, action, primary = false, onAction, empt
               <span>{i.score == null ? '점수 미정' : `${i.score}점`}</span>
               <button type="button" className={primary ? 'sc-primary' : undefined} aria-label={`${i.title} ${action}`}
                 disabled={busyId !== null} onClick={() => onAction(i)}>{busyId === i.id ? '처리 중...' : action}</button>
+              {onRemove && (
+                <button type="button" aria-label={`${i.title} 신청 예정에서 빼기`} disabled={busyId !== null}
+                  onClick={() => onRemove(i)}>빼기</button>
+              )}
             </li>
           ))}
         </ul>

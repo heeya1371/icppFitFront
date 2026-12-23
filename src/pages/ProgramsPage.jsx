@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getToken } from '../api/client.js'
+import { cancelParticipation } from '../api/participations.js'
 import { listMatches, listPrograms, planProgram } from '../api/programs.js'
 import ProgramCard, { Badges } from './ProgramCard.jsx'
 import {
@@ -91,18 +92,16 @@ function ProgramList({ items, judged }) {
 }
 
 function ProgramDetail({ item, judged, onReload }) {
-  const { program: p, status, reasons, participationStatus } = item
+  const { program: p, status, reasons, participationId, participationStatus } = item
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const sessions = sessionsOf(p)
 
-  async function plan() {
-    // 신청 예정을 취소하는 API가 아직 없어 먼저 확인한다
-    if (!window.confirm(`'${p.title}'을(를) 신청 예정에 넣을까요? 넣은 뒤에는 뺄 수 없어요.`)) return
+  async function change(send) {
     setBusy(true); setError('')
     try {
-      await planProgram(p.id)
+      await send()
       await onReload()
     } catch (e) {
       if (e.status === 401) window.location.assign(`/login?next=/programs/${p.id}`)
@@ -148,8 +147,13 @@ function ProgramDetail({ item, judged, onReload }) {
         {error && <p role="alert" className="pg-error">{error}</p>}
         <div className="pg-actions">
           {judged && !participationStatus && status !== 'UNAVAILABLE' && (
-            <button type="button" className="pg-primary" disabled={busy} onClick={plan}>
+            <button type="button" className="pg-primary" disabled={busy} onClick={() => change(() => planProgram(p.id))}>
               {busy ? '등록 중...' : '신청 예정에 넣기'}
+            </button>
+          )}
+          {participationStatus === 'PLANNED' && (
+            <button type="button" disabled={busy} onClick={() => change(() => cancelParticipation(participationId))}>
+              {busy ? '빼는 중...' : '신청 예정에서 빼기'}
             </button>
           )}
           <button type="button" onClick={copyLink}>링크 복사</button>

@@ -155,8 +155,6 @@ function PlanCard({ number, plan, matches, onReload, onUnauthorized }) {
   const blocked = left.some((m) => m.status === 'UNAVAILABLE')
 
   async function planAll() {
-    const titles = left.map((m) => `- ${m.program.title}`).join('\n')
-    if (!window.confirm(`신청 예정에 넣을까요? 넣은 뒤에는 뺄 수 없어요.\n${titles}`)) return
     setBusy(true); setError('')
     let problem = null
     try {
@@ -186,7 +184,7 @@ function PlanCard({ number, plan, matches, onReload, onUnauthorized }) {
         ))}
       </ul>
       {error && <p role="alert" className="pg-error">{error}</p>}
-      {left.length === 0 ? <p>모두 신청 예정에 넣었어요.</p>
+      {left.length === 0 ? <p>모두 신청 예정에 넣었어요. <a href="/score">내 점수</a>에서 뺄 수 있어요.</p>
         : blocked ? <p>지금은 일정이 겹치거나 참여할 수 없는 프로그램이 있어요. 다시 추천받아 주세요.</p>
           : <button type="button" className="pl-primary" disabled={busy} onClick={planAll}>{busy ? '등록 중...' : '신청 예정에 넣기'}</button>}
     </article>
