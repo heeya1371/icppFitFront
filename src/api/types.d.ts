@@ -84,6 +84,28 @@ export interface Match {
   participationStatus: 'PLANNED' | 'COMPLETED' | null
 }
 
+/** POST /api/recommendations 응답. aiFailed면 alternatives에 마감순 목록이 온다. */
+export interface Recommendation {
+  conditions: { targetScore: number | null; excludedDays: DayOfWeek[]; tags: string[]; until: string | null } | null
+  plans: { programIds: number[]; totalScore: number; reason: string }[]
+  steps: string[]
+  message: string
+  relaxSuggestion: string | null
+  shortage: number
+  excludedReasons: Record<string, number>
+  aiFailed: boolean
+  alternatives: Match[]
+}
+
+/** POST /api/recommendations/tags 응답. tags는 입력 태그별로 연결된 등록 태그다. */
+export interface TagRecommendation {
+  tags: { input: string; tags: string[] }[]
+  items: { match: Match; matchedTags: string[] }[]
+  excludedCount: number
+  aiFailed: boolean
+  message: string
+}
+
 /** 오류 응답 */
 export interface ApiErrorBody {
   code: string

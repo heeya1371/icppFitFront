@@ -1,47 +1,11 @@
 import { useEffect, useState } from 'react'
 import { getToken } from '../api/client.js'
 import { listMatches, listPrograms, planProgram } from '../api/programs.js'
+import ProgramCard, { Badges } from './ProgramCard.jsx'
+import {
+  byDeadline, deadlineText, scheduleText, sessionsOf, sessionText, STATUS, tagsOf, targetText,
+} from './programText.js'
 import './ProgramsPage.css'
-
-const dateFormat = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })
-const day = (iso) => dateFormat.format(new Date(iso))
-const time = (iso) => iso.slice(11, 16)
-
-function sessionText({ startAt, endAt }) {
-  const start = `${day(startAt)} ${time(startAt)}`
-  if (!endAt) return `${start} (종료 시각 미정)`
-  return startAt.slice(0, 10) === endAt.slice(0, 10) ? `${start}~${time(endAt)}` : `${start} ~ ${day(endAt)} ${time(endAt)}`
-}
-const sessionsOf = (p) => p.sessions.filter((s) => s.startAt).sort((a, b) => a.startAt.localeCompare(b.startAt))
-
-function scheduleText(p) {
-  if (p.scheduleType === 'ALWAYS') return '상시 운영'
-  const sessions = sessionsOf(p)
-  if (sessions.length === 0) return '일시 미정'
-  return sessionText(sessions[0]) + (sessions.length > 1 ? ` 외 ${sessions.length - 1}회` : '')
-}
-
-function targetText(p) {
-  if (p.targets.length === 0) return '대상 정보 없음'
-  return p.targets.map((t) =>
-    [t.department, t.grade && `${t.grade}학년`].filter(Boolean).join(' ') || '전체 학생').join(', ')
-}
-
-const deadlineText = (p) => (p.applyDeadline ? `${day(p.applyDeadline)} ${time(p.applyDeadline)}까지` : '마감일 정보 없음')
-const isClosed = (p) => Boolean(p.applyDeadline) && new Date(p.applyDeadline) < new Date()
-const tagsOf = (p) => (p.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean)
-
-/** 신청할 수 있는 것을 마감이 가까운 순으로, 마감된 것은 맨 뒤에 둔다. */
-const byDeadline = ({ program: a }, { program: b }) => isClosed(a) - isClosed(b)
-  || (a.applyDeadline ?? '9999').localeCompare(b.applyDeadline ?? '9999')
-
-const STATUS = {
-  AVAILABLE: { label: '가능', detail: '참여할 수 있어요.' },
-  OFFICIAL_ATTENDANCE: { label: '공인출석', detail: '강의와 겹치지만 공인출석으로 참여할 수 있어요.' },
-  CHECK: { label: '확인 필요', detail: '공지를 확인해야 해요.' },
-  UNAVAILABLE: { label: '불가', detail: '참여할 수 없어요.' },
-}
-const PARTICIPATION_LABEL = { PLANNED: '신청 예정', COMPLETED: '이수 완료' }
 
 /** 로그인했으면 판정을 붙이고, 아니면 프로그램만 가져온다. */
 async function loadItems() {
@@ -87,18 +51,6 @@ export default function ProgramsPage({ id = null }) {
   return <ProgramDetail item={item} judged={data.judged} onReload={async () => setData(await loadItems())} />
 }
 
-function Badges({ item: { program, status, participationStatus } }) {
-  return (
-    <span className="pg-badges">
-      <span className="pg-score">{program.score == null ? '점수 미정' : `${program.score}점`}</span>
-      {status && <span className={`pg-${status}`}>{STATUS[status].label}</span>}
-      {participationStatus && <span className="pg-mine">{PARTICIPATION_LABEL[participationStatus]}</span>}
-      {program.officialAttendance && status !== 'OFFICIAL_ATTENDANCE' && <span className="pg-official">공인출석 인정</span>}
-      {isClosed(program) && <span className="pg-closed-badge">신청 마감</span>}
-    </span>
-  )
-}
-
 function ProgramList({ items, judged }) {
   const [tab, setTab] = useState(() => {
     const saved = new URLSearchParams(window.location.search).get('tab')
@@ -115,6 +67,7 @@ function ProgramList({ items, judged }) {
     <main className="pg">
       <header className="pg-head">
         <h2>비교과 프로그램</h2>
+        <a href="/planner">AI 플래너</a>
         <a href="/timetable">내 시간표</a>
         <a href="/login">내 정보</a>
       </header>
@@ -130,22 +83,7 @@ function ProgramList({ items, judged }) {
       ) : <p><a href="/login?next=/programs">로그인</a>하면 내 시간표와 학과·학년에 맞는지 알려드려요.</p>}
       {shown.length === 0 && <p>{items.length === 0 ? '등록된 프로그램이 없어요.' : '여기에 해당하는 프로그램이 없어요.'}</p>}
       <ul className="pg-list">
-        {[...shown].sort(byDeadline).map((item) => {
-          const p = item.program
-          return (
-            <li key={p.id}>
-              <a href={`/programs/${p.id}`} className={isClosed(p) ? 'pg-card pg-closed' : 'pg-card'}>
-                <Badges item={item} />
-                <h3>{p.title}</h3>
-                <p>{scheduleText(p)}</p>
-                <p>{[p.place, targetText(p)].filter(Boolean).join(' · ')}</p>
-                <p>신청 {deadlineText(p)}</p>
-                {item.reasons?.length > 0 && <p className="pg-reason">{item.reasons[0].message}
-                  {item.reasons.length > 1 && ` 외 ${item.reasons.length - 1}건`}</p>}
-              </a>
-            </li>
-          )
-        })}
+        {[...shown].sort(byDeadline).map((item) => <li key={item.program.id}><ProgramCard item={item} /></li>)}
       </ul>
     </main>
   )

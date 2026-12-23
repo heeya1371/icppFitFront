@@ -27,6 +27,7 @@
 .pg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .pg-tabs button { padding: 7px 12px; border: 1px solid #ccc; border-radius: 999px; background: #fff; color: #333; cursor: pointer; }
 .pg-tabs button[aria-pressed='true'] { border-color: #333; background: #333; color: #fff; }
+.pg-card .pg-note { color: #17396f; }
 .pg-card .pg-reason { margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee; color: #333; }
 .pg-verdict { margin-bottom: 16px; padding: 12px; border-radius: 8px; }
 .pg-verdict ul { margin-top: 6px; }

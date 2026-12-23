@@ -29,9 +29,9 @@ export default function LoginPage() {
     setSubmitting(true); setError('')
     try {
       await login({ loginId, password })
-      // 공유받은 프로그램 링크에서 왔으면 돌려보낸다. 다른 주소로는 보내지 않는다.
+      // 프로그램이나 플래너에서 왔으면 돌려보낸다. 다른 주소로는 보내지 않는다.
       const next = new URLSearchParams(window.location.search).get('next')
-      if (/^\/programs(\/\d+)?$/.test(next ?? '')) { window.location.assign(next); return }
+      if (/^\/(planner|programs(\/\d+)?)$/.test(next ?? '')) { window.location.assign(next); return }
       setUser(await getMe())
       setPassword('')
     } catch (err) {
@@ -48,6 +48,7 @@ export default function LoginPage() {
           <h2>{user.nickname}님, 반가워요</h2>
           <p>{[user.department, user.grade && `${user.grade}학년`].filter(Boolean).join(' · ')}</p>
           <p>목표 점수 {user.targetScore}점</p>
+          <p><a href="/planner">AI 플래너</a></p>
           <p><a href="/programs">비교과 프로그램</a></p>
           <p><a href="/timetable">내 시간표</a></p>
           {user.role === 'ADMIN' && <p><a href="/">공지 등록 화면으로</a></p>}
