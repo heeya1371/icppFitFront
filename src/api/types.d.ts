@@ -56,6 +56,22 @@ export interface BusyTime extends BusyTimeRequest {
   id: number
 }
 
+/** GET /api/programs 응답 항목 (ProgramDto). tags는 쉼표로 이어진 문자열이다. */
+export interface Program {
+  id: number
+  title: string
+  organizer: string | null
+  place: string | null
+  score: number | null
+  applyDeadline: string | null
+  scheduleType: 'FIXED' | 'ALWAYS' | 'UNKNOWN'
+  tags: string | null
+  officialAttendance: boolean
+  sessions: { startAt: string | null; endAt: string | null }[]
+  /** 학과·학년이 null이면 전체, 배열이 비면 대상 정보 없음 */
+  targets: { department: string | null; grade: number | null }[]
+}
+
 /** 오류 응답 */
 export interface ApiErrorBody {
   code: string

@@ -45,6 +45,7 @@ export default function LoginPage() {
           <h2>{user.nickname}님, 반가워요</h2>
           <p>{[user.department, user.grade && `${user.grade}학년`].filter(Boolean).join(' · ')}</p>
           <p>목표 점수 {user.targetScore}점</p>
+          <p><a href="/programs">비교과 프로그램</a></p>
           <p><a href="/timetable">내 시간표</a></p>
           {user.role === 'ADMIN' && <p><a href="/">공지 등록 화면으로</a></p>}
           <button type="button" onClick={() => { logout(); setUser(null) }}>로그아웃</button>

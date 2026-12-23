@@ -103,6 +103,7 @@ export default function TimetablePage() {
     <main className="tt">
       <header className="tt-head">
         <h2>내 시간표</h2>
+        <a href="/programs">프로그램</a>
         <a href="/login">내 정보</a>
         <button type="button" className="tt-primary" disabled={!items} onClick={() => openNew()}>+ 일정 추가</button>
       </header>
