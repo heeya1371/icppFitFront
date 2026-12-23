@@ -15,8 +15,25 @@
 .pg-badges { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 .pg-badges span { padding: 2px 8px; border-radius: 4px; }
 .pg-badges .pg-score { background: #c62917; color: #fff; }
-.pg-badges .pg-official { background: #dbe8ff; color: #17396f; }
 .pg-badges .pg-closed-badge { background: #e2e2e2; color: #444; }
+
+/* 판정별 색. 이름을 함께 표시한다 */
+.pg .pg-AVAILABLE { background: #d9f2df; color: #14532a; }
+.pg .pg-OFFICIAL_ATTENDANCE, .pg .pg-official { background: #dbe8ff; color: #17396f; }
+.pg .pg-CHECK { background: #fff0c2; color: #6b4a00; }
+.pg .pg-UNAVAILABLE { background: #fbdcd8; color: #8f1a0c; }
+.pg-badges .pg-mine { background: #333; color: #fff; }
+
+.pg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.pg-tabs button { padding: 7px 12px; border: 1px solid #ccc; border-radius: 999px; background: #fff; color: #333; cursor: pointer; }
+.pg-tabs button[aria-pressed='true'] { border-color: #333; background: #333; color: #fff; }
+.pg-card .pg-reason { margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee; color: #333; }
+.pg-verdict { margin-bottom: 16px; padding: 12px; border-radius: 8px; }
+.pg-verdict ul { margin-top: 6px; }
+.pg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 8px; }
+.pg-actions button { padding: 9px 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333; cursor: pointer; }
+.pg-actions .pg-primary { border-color: #c62917; background: #c62917; color: #fff; }
+.pg-actions button:disabled { opacity: .5; cursor: default; }
 
 .pg-detail { margin-top: 12px; padding: 20px; border: 1px solid #ddd; border-radius: 10px; }
 .pg-detail h2 { margin: 10px 0 16px; overflow-wrap: anywhere; }

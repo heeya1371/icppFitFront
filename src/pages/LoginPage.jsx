@@ -29,6 +29,9 @@ export default function LoginPage() {
     setSubmitting(true); setError('')
     try {
       await login({ loginId, password })
+      // 공유받은 프로그램 링크에서 왔으면 돌려보낸다. 다른 주소로는 보내지 않는다.
+      const next = new URLSearchParams(window.location.search).get('next')
+      if (/^\/programs(\/\d+)?$/.test(next ?? '')) { window.location.assign(next); return }
       setUser(await getMe())
       setPassword('')
     } catch (err) {

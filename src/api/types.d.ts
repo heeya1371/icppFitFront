@@ -72,6 +72,18 @@ export interface Program {
   targets: { department: string | null; grade: number | null }[]
 }
 
+/** OFFICIAL_ATTENDANCE: 강의와 겹치지만 공인출석으로 참여할 수 있다 */
+export type MatchStatus = 'AVAILABLE' | 'OFFICIAL_ATTENDANCE' | 'CHECK' | 'UNAVAILABLE'
+
+/** GET /api/programs/matches 응답 항목 (MatchDto). 신청 기록이 없으면 participation 값은 null이다. */
+export interface Match {
+  program: Program
+  status: MatchStatus
+  reasons: { code: string; message: string }[]
+  participationId: number | null
+  participationStatus: 'PLANNED' | 'COMPLETED' | null
+}
+
 /** 오류 응답 */
 export interface ApiErrorBody {
   code: string
