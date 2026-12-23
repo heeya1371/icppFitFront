@@ -1,17 +1,42 @@
-# React + Vite
+# ICPP Fit 프론트엔드
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+비교과 프로그램을 내 시간표에 맞춰 찾아 주는 웹앱의 화면입니다.
+서버는 [icppFitBackend](https://github.com/heeya1371/icppFitBackend)에 있습니다.
 
-Currently, two official plugins are available:
+> 프로그램 데이터는 모두 시연용으로 만든 **가상 데이터**입니다.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+기술: React, Vite
 
-## React Compiler
+## 실행 방법
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. [백엔드](https://github.com/heeya1371/icppFitBackend#실행-방법)를 먼저 `localhost:8080`에서 실행합니다.
+2. Node.js 22.12 이상을 설치하고 아래 명령을 실행합니다.
 
-## Expanding the Oxlint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
-"# icppFitFront" 
+3. http://localhost:5173/signup 에서 가입합니다.
+
+`/api` 요청은 개발 서버가 `localhost:8080`으로 전달합니다(`vite.config.js`).
+
+## 화면
+
+| 경로 | 화면 |
+|---|---|
+| `/signup`, `/login` | 회원가입, 로그인 |
+| `/timetable` | 시간표 (강의·아르바이트·개인일정) |
+| `/programs`, `/programs/{id}` | 프로그램 목록과 판정, 상세, 신청 예정, 링크 복사 |
+| `/planner` | AI 플래너 (말로 요청, 관심 태그) |
+| `/score` | 내 점수, 이수 처리 |
+| `/` | 공지 등록·수정·삭제 (관리자) |
+
+관리자 계정을 만드는 방법은 백엔드 README에 있습니다.
+
+## 검사와 빌드
+
+```bash
+npm run lint
+npm run build
+```
